@@ -26,12 +26,6 @@ func createHero() *player.Player {
 	fmt.Scanln(&playerName)
 	hero := player.NewPlayer(playerName)
 
-	if playerName == "" {
-		hero = player.NewPlayer("Герой")
-	} else {
-
-	}
-
 	fmt.Println("Добавь элементы в инвентарь!")
 	fmt.Println("Если больше нечего добавлять - просто нажми Enter")
 
