@@ -21,7 +21,7 @@ type Fighter interface {
 
 func createHero() *player.Player {
 	playerName := ""
-	fmt.Println("Как зовут твоего героя?")
+	fmt.Println("Как зовут твоего героя, воин?")
 
 	fmt.Scanln(&playerName)
 	hero := player.NewPlayer(playerName)
