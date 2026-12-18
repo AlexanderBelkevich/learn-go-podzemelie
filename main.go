@@ -7,6 +7,8 @@ import (
 	"math/rand/v2"
 	"podzemelie/goblin"
 	"podzemelie/player"
+	"sync"
+	"time"
 )
 
 const GameTitle = "Подземелье"
@@ -93,6 +95,14 @@ func goByDoors(hero *player.Player) ([]string, bool) {
 			fmt.Println("Ты идёшь вперёд...")
 		} else if choice == 2 {
 			fmt.Println("Ты осматриваешься.")
+			var wg sync.WaitGroup
+			wg.Add(2)
+
+			go torchIsFading(&wg)
+			go examinesTheRoom(&wg)
+
+			wg.Wait()
+			fmt.Println("Комната осмотрена, факел почти догорел")
 		} else if choice == 3 {
 			fmt.Println("В какую комнату хочешь зайти? Выбери номер:")
 			for num, value := range doors {
@@ -201,6 +211,30 @@ func finishGame(hero *player.Player, kills int, visited []string) {
 	}
 }
 
+func runGoblin(n int, wg *sync.WaitGroup) {
+	defer wg.Done()
+	time.Sleep(time.Second)
+	fmt.Println("Гоблин", n, "добежал")
+}
+
+func torchIsFading(wg *sync.WaitGroup) {
+	defer wg.Done()
+	for i := 0; i < 5; i++ {
+		time.Sleep(time.Second)
+		fmt.Println("Факел тускнеет")
+	}
+
+}
+
+func examinesTheRoom(wg *sync.WaitGroup) {
+	defer wg.Done()
+	for i := 0; i < 5; i++ {
+		time.Sleep(time.Second)
+		fmt.Println("Ты осматриваешь комнату")
+	}
+
+}
+
 func main() {
 	fmt.Println("===" + GameTitle + " v" + Version + "===")
 	fmt.Println("Игра скоро начнется...")
@@ -208,6 +242,13 @@ func main() {
 	monster := goblin.NewGoblin()
 	monster2 := goblin.NewGoblin()
 	fighters := []Fighter{&monster, &monster2}
+
+	var wg sync.WaitGroup
+	wg.Add(5)
+	for i := 1; i <= 5; i++ {
+		go runGoblin(i, &wg)
+	}
+	wg.Wait()
 
 	defer fmt.Println("Спасибо за игру, " + hero.Name() + "!")
 	defer fmt.Println("Записал победу в дневник")
